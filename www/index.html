@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>شركة الدودي للمنظفات - نظام إدارة الديون والحسابات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #0ea5e9;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+
+    #loginScreen {
+      position: fixed; inset: 0; background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 1000;
+    }
+    .login-card {
+      background: #fff; width: 100%; max-width: 400px; border-radius: 20px; padding: 28px 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25); text-align: center;
+    }
+    .brand-badge {
+      width: 68px; height: 68px; border-radius: 18px; background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px;
+      margin: 0 auto 14px; font-weight: 800; box-shadow: 0 8px 20px rgba(14,165,233,0.3);
+    }
+    .login-card h1 { margin: 0 0 6px; font-size: 22px; color: var(--primary-dark); }
+    .login-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .disclaimer-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 14px; text-align: right;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff; padding: 16px 16px 20px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px;
+      box-shadow: 0 4px 16px rgba(15, 76, 129, 0.2); position: sticky; top: 0; z-index: 50;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .app-title { font-size: 18px; font-weight: 800; margin: 0; cursor: pointer; user-select: none; }
+    .app-sub { font-size: 11px; opacity: 0.85; margin: 2px 0 0; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.15);
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .dot.offline { background: #f59e0b; box-shadow: none; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-card {
+      background: var(--card); border-radius: var(--radius); padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border);
+    }
+    .stat-card.full { grid-column: 1 / -1; background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; border: none; }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-card.full .stat-label { color: #94a3b8; }
+    .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; direction: ltr; text-align: right; }
+    .stat-card.full .stat-val { text-align: center; font-size: 24px; color: #38bdf8; }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .search-box {
+      flex: 1; min-width: 200px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: #fff; font-size: 14px; outline: none;
+    }
+    select, input, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border);
+      font-size: 14px; background: #fff; color: var(--text); outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+    .currency-select { width: auto; min-width: 110px; font-weight: 700; }
+
+    .btn {
+      border: none; border-radius: 11px; padding: 11px 16px; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      flex: 1; padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+      font-weight: 700; font-size: 13px; cursor: pointer; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .client-card {
+      background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+      border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .client-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .client-name { font-size: 16px; font-weight: 800; margin: 0; }
+    .client-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; direction: ltr;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-neutral { background: #e2e8f0; color: #334155; }
+    .client-actions {
+      display: flex; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); flex-wrap: wrap;
+    }
+
+    .fab {
+      position: fixed; bottom: 20px; left: 20px; right: 20px; max-width: 680px; margin: 0 auto;
+      display: flex; gap: 10px; z-index: 40;
+    }
+    .fab .btn { flex: 1; padding: 14px; font-size: 15px; box-shadow: 0 10px 25px rgba(15, 76, 129, 0.3); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none;
+      align-items: flex-end; justify-content: center; z-index: 200; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 520px; border-radius: 20px; padding: 20px;
+      max-height: 88vh; overflow-y: auto; animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h3 { margin: 0; font-size: 17px; color: var(--primary-dark); }
+    .close-btn { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #334155; }
+
+    .tx-item {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f8fafc;
+    }
+    .tx-info { font-size: 13px; }
+    .tx-note { font-size: 11px; color: var(--muted); }
+    .tx-amt { font-weight: 800; font-size: 14px; direction: ltr; }
+
+    footer {
+      text-align: center; padding: 18px 14px; font-size: 12px; color: var(--muted); margin-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    footer strong { color: var(--primary-dark); display: block; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="brand-badge">د</div>
+      <h1>شركة الدودي للمنظفات</h1>
+      <p>نظام إدارة الديون والمبيعات والحسابات السحابي</p>
+
+      <div class="form-group" style="text-align: right;">
+        <label>رمز الدخول السحابي</label>
+        <input type="password" id="pinInput" placeholder="أدخل رمز الدخول (الافتراضي: 2026)" value="2026" />
+      </div>
+      <button class="btn btn-primary" onclick="loginCloud()">دخول ومزامنة سحابية فورية</button>
+      <button class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="loginOffline()">العمل بالوضع المحلي (أوفلاين)</button>
+
+      <div class="disclaimer-box">
+        <strong>تنويه وإخلاء مسؤولية:</strong> هذا التطبيق مخصص لإدارة الحسابات والديون الداخلية لشركة الدودي للمنظفات، ويتم حفظ البيانات محلياً وعلى السحابة الخاصة بالشركة. يُنصح بأخذ نسخة احتياطية دورية.
+      </div>
+      <div style="margin-top:14px; font-size:11px; color:#475569;">
+        تصميم وتطوير: <strong>المهندس محمد سليم القاق</strong><br>
+        الدعم الفني: <a href="tel:0994782834" style="color:var(--primary); font-weight:700; text-decoration:none;">0994782834</a>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-top">
+      <div>
+        <h1 class="app-title" id="secretHeader" onclick="handleSecretTap()">شركة الدودي للمنظفات</h1>
+        <p class="app-sub">دفتر الديون والمحاسبة السحابي المتزامن</p>
+      </div>
+      <div class="sync-pill" id="syncStatus">
+        <span class="dot" id="syncDot"></span>
+        <span id="syncText">مباشر (Live)</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">لنا عند الزبائن (مدين)</div>
+        <div class="stat-val text-green" id="totalReceivable">0.00 $</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">علينا للموردين (دائن)</div>
+        <div class="stat-val text-red" id="totalPayable">0.00 $</div>
+      </div>
+      <div class="stat-card full">
+        <div class="stat-label">صافي الرصيد العام</div>
+        <div class="stat-val" id="netBalance">0.00 $</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" class="search-box" id="searchInput" placeholder="ابحث باسم العميل أو رقم الهاتف..." oninput="renderClients()" />
+      <select class="currency-select" id="currencySelect" onchange="changeCurrency()">
+        <option value="$">دولار ($)</option>
+        <option value="ل.س">ليرة سورية (ل.س)</option>
+        <option value="₺">ليرة تركية (₺)</option>
+      </select>
+      <button class="btn btn-outline btn-sm" onclick="openModal('backupModal')">النسخ الاحتياطي</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-all" onclick="setFilter('all')">الكل</button>
+      <button class="tab-btn" id="tab-receivable" onclick="setFilter('receivable')">لنا (زبائن)</button>
+      <button class="tab-btn" id="tab-payable" onclick="setFilter('payable')">علينا (موردين)</button>
+    </div>
+
+    <div id="clientsList"></div>
+
+    <footer>
+      <strong>تصميم وتطوير: المهندس محمد سليم القاق</strong>
+      رقم الدعم الفني والتواصل: 0994782834 — جميع الحقوق محفوظة لشركة الدودي للمنظفات © 2026
+    </footer>
+  </div>
+
+  <div class="fab">
+    <button class="btn btn-primary" onclick="openNewClientModal()">+ عميل / حساب جديد</button>
+    <button class="btn btn-accent" onclick="openQuickTxModal()">+ تسجيل دين / دفعة</button>
+  </div>
+
+  <div class="modal-backdrop" id="clientModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>إضافة حساب عميل أو مورد</h3>
+        <button class="close-btn" onclick="closeModal('clientModal')">×</button>
+      </div>
+      <div class="form-group">
+        <label>الاسم الكامل / اسم المحل *</label>
+        <input type="text" id="clientName" placeholder="مثال: سوبرماركت الأمل" />
+      </div>
+      <div class="form-group">
+        <label>رقم الهاتف (للمراسلة عبر واتساب)</label>
+        <input type="tel" id="clientPhone" placeholder="مثال: 0994782834" />
+      </div>
+      <div class="form-group">
+        <label>ملاحظات إضافية / العنوان</label>
+        <input type="text" id="clientNote" placeholder="المدينة أو الحي..." />
+      </div>
+      <button class="btn btn-primary" onclick="saveClient()">حفظ الحساب</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="txModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="txModalTitle">تسجيل حركة مالية</h3>
+        <button class="close-btn" onclick="closeModal('txModal')">×</button>
+      </div>
+      <div class="form-group">
+        <label>اختر الحساب *</label>
+        <select id="txClientSelect"></select>
+      </div>
+      <div class="form-group">
+        <label>نوع الحركة *</label>
+        <select id="txType">
+          <option value="debit">دين لنا (بضاعة / فاتورة على العميل +)</option>
+          <option value="credit">دفعة مستلمة من العميل / أو دين علينا (-)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>المبلغ (<span id="txCurrencyLabel">$</span>) *</label>
+        <input type="number" step="0.01" id="txAmount" placeholder="0.00" />
+      </div>
+      <div class="form-group">
+        <label>التاريخ</label>
+        <input type="date" id="txDate" />
+      </div>
+      <div class="form-group">
+        <label>البيان / تفاصيل الفاتورة</label>
+        <input type="text" id="txNote" placeholder="مثال: فاتورة منظفات رقم 14" />
+      </div>
+      <button class="btn btn-primary" onclick="saveTransaction()">حفظ وتحديث السحابة</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="statementModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="stmtTitle">كشف حساب</h3>
+        <button class="close-btn" onclick="closeModal('statementModal')">×</button>
+      </div>
+      <div id="stmtSummary" style="margin-bottom:12px; padding:10px; background:#f8fafc; border-radius:10px; font-weight:700;"></div>
+      <div id="stmtList"></div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn btn-green" style="flex:1;" id="whatsappShareBtn">مشاركة واتساب</button>
+        <button class="btn btn-red btn-sm" id="deleteClientBtn">حذف الحساب</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>النسخ الاحتياطي والاستعادة</h3>
+        <button class="close-btn" onclick="closeModal('backupModal')">×</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted);">احفظ نسخة من جميع بيانات شركة الدودي للمنظفات على جهازك أو أعد استيرادها في أي وقت.</p>
+      <button class="btn btn-primary" style="margin-bottom:10px;" onclick="exportJSON()">تنزيل نسخة احتياطية (JSON)</button>
+      <div class="form-group">
+        <label>استعادة من ملف نسخة احتياطية</label>
+        <input type="file" accept=".json" onchange="importJSON(event)" />
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>إعدادات الربط السحابي (Firebase)</h3>
+        <button class="close-btn" onclick="closeModal('adminModal')">×</button>
+      </div>
+      <div class="form-group">
+        <label>Firebase API Key</label>
+        <input type="text" id="cfgApiKey" />
+      </div>
+      <div class="form-group">
+        <label>Realtime Database URL</label>
+        <input type="text" id="cfgDbUrl" />
+      </div>
+      <div class="form-group">
+        <label>رمز الدخول السحابي المعتمد</label>
+        <input type="text" id="cfgPin" />
+      </div>
+      <button class="btn btn-primary" onclick="saveCloudConfig()">حفظ وإعادة المزامنة</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const DEFAULT_CLOUD_CONFIG = {
+      apiKey: "AIzaSyBuheYyxUKCXMe4gB-RkInn5f9xiV5zGnE",
+      databaseURL: "https://dodi-646c2-default-rtdb.firebaseio.com",
+      pin: "2026"
+    };
+
+    let cloudConfig = JSON.parse(localStorage.getItem('dodi_cloud_cfg')) || DEFAULT_CLOUD_CONFIG;
+    let appData = JSON.parse(localStorage.getItem('dodi_debts_data')) || {
+      currency: '$',
+      clients: {},
+      transactions: {}
+    };
+
+    let db = null;
+    let isCloudMode = false;
+    let currentFilter = 'all';
+    let tapCount = 0;
+    let tapTimer = null;
+
+    function initFirebase() {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp({
+            apiKey: cloudConfig.apiKey,
+            databaseURL: cloudConfig.databaseURL
+          });
+        }
+        db = firebase.database();
+        isCloudMode = true;
+        updateSyncBadge(true);
+
+        db.ref('dodi_company_data').on('value', (snapshot) => {
+          const remote = snapshot.val();
+          if (remote) {
+            appData.clients = remote.clients || {};
+            appData.transactions = remote.transactions || {};
+            if (remote.currency) appData.currency = remote.currency;
+            localStorage.setItem('dodi_debts_data', JSON.stringify(appData));
+            document.getElementById('currencySelect').value = appData.currency;
+            renderClients();
+          }
+        }, (err) => {
+          console.error('Firebase read error:', err);
+          updateSyncBadge(false);
+        });
+      } catch (e) {
+        console.error(e);
+        updateSyncBadge(false);
+      }
+    }
+
+    function updateSyncBadge(online) {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      if (online && isCloudMode) {
+        dot.classList.remove('offline');
+        txt.textContent = 'مباشر (Live)';
+      } else {
+        dot.classList.add('offline');
+        txt.textContent = 'محلي (أوفلاين)';
+      }
+    }
+
+    function syncToCloud() {
+      localStorage.setItem('dodi_debts_data', JSON.stringify(appData));
+      if (isCloudMode && db) {
+        db.ref('dodi_company_data').set({
+          currency: appData.currency,
+          clients: appData.clients,
+          transactions: appData.transactions,
+          updatedAt: Date.now()
+        }).catch(() => updateSyncBadge(false));
+      }
+    }
+
+    function loginCloud() {
+      const enteredPin = document.getElementById('pinInput').value.trim();
+      if (enteredPin !== cloudConfig.pin) {
+        alert('رمز الدخول غير صحيح!');
+        return;
+      }
+      document.getElementById('loginScreen').style.display = 'none';
+      initFirebase();
+      renderClients();
+    }
+
+    function loginOffline() {
+      isCloudMode = false;
+      document.getElementById('loginScreen').style.display = 'none';
+      updateSyncBadge(false);
+      renderClients();
+    }
+
+    function handleSecretTap() {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        document.getElementById('cfgApiKey').value = cloudConfig.apiKey;
+        document.getElementById('cfgDbUrl').value = cloudConfig.databaseURL;
+        document.getElementById('cfgPin').value = cloudConfig.pin;
+        openModal('adminModal');
+      }
+    }
+
+    function saveCloudConfig() {
+      cloudConfig = {
+        apiKey: document.getElementById('cfgApiKey').value.trim(),
+        databaseURL: document.getElementById('cfgDbUrl').value.trim(),
+        pin: document.getElementById('cfgPin').value.trim() || '2026'
+      };
+      localStorage.setItem('dodi_cloud_cfg', JSON.stringify(cloudConfig));
+      closeModal('adminModal');
+      location.reload();
+    }
+
+    function formatMoney(num) {
+      const val = Number(num || 0);
+      return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + appData.currency;
+    }
+
+    function changeCurrency() {
+      appData.currency = document.getElementById('currencySelect').value;
+      syncToCloud();
+      renderClients();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + f).classList.add('active');
+      renderClients();
+    }
+
+    function getClientBalance(clientId) {
+      let bal = 0;
+      const txs = Object.values(appData.transactions || {}).filter(t => t.clientId === clientId);
+      txs.forEach(t => {
+        if (t.type === 'debit') bal += Number(t.amount);
+        else bal -= Number(t.amount);
+      });
+      return bal;
+    }
+
+    function renderClients() {
+      const list = document.getElementById('clientsList');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const clientsArr = Object.values(appData.clients || {});
+
+      let totalRec = 0;
+      let totalPay = 0;
+
+      clientsArr.forEach(c => {
+        const bal = getClientBalance(c.id);
+        if (bal > 0) totalRec += bal;
+        else if (bal < 0) totalPay += Math.abs(bal);
+      });
+
+      document.getElementById('totalReceivable').textContent = formatMoney(totalRec);
+      document.getElementById('totalPayable').textContent = formatMoney(totalPay);
+      document.getElementById('netBalance').textContent = formatMoney(totalRec - totalPay);
+
+      const filtered = clientsArr.filter(c => {
+        const matchText = (c.name || '').toLowerCase().includes(query) || (c.phone || '').includes(query);
+        if (!matchText) return false;
+        const bal = getClientBalance(c.id);
+        if (currentFilter === 'receivable') return bal > 0;
+        if (currentFilter === 'payable') return bal < 0;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div style="text-align:center; padding:30px; color:var(--muted); background:#fff; border-radius:14px; border:1px dashed var(--border);">لا توجد حسابات مطابقة حالياً. اضغط على <strong>+ عميل / حساب جديد</strong> للبدء.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const bal = getClientBalance(c.id);
+        let badgeClass = 'badge-neutral';
+        let label = 'مسدد (0)';
+        if (bal > 0) { badgeClass = 'badge-green'; label = 'لنا: ' + formatMoney(bal); }
+        else if (bal < 0) { badgeClass = 'badge-red'; label = 'علينا: ' + formatMoney(Math.abs(bal)); }
+
+        return `
+          <div class="client-card">
+            <div class="client-head">
+              <div>
+                <h4 class="client-name">${escapeHtml(c.name)}</h4>
+                <div class="client-meta">${c.phone ? '📞 ' + escapeHtml(c.phone) : ''} ${c.note ? '• ' + escapeHtml(c.note) : ''}</div>
+              </div>
+              <span class="badge ${badgeClass}">${label}</span>
+            </div>
+            <div class="client-actions">
+              <button class="btn btn-green btn-sm" onclick="openTxForClient('${c.id}', 'debit')">+ دين لنا</button>
+              <button class="btn btn-red btn-sm" onclick="openTxForClient('${c.id}', 'credit')">- دفعة / علينا</button>
+              <button class="btn btn-outline btn-sm" onclick="openStatement('${c.id}')">كشف الحساب</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openNewClientModal() {
+      document.getElementById('clientName').value = '';
+      document.getElementById('clientPhone').value = '';
+      document.getElementById('clientNote').value = '';
+      openModal('clientModal');
+    }
+
+    function saveClient() {
+      const name = document.getElementById('clientName').value.trim();
+      if (!name) { alert('يرجى إدخال اسم العميل أو المحل.'); return; }
+      const id = 'c_' + Date.now();
+      appData.clients[id] = {
+        id,
+        name,
+        phone: document.getElementById('clientPhone').value.trim(),
+        note: document.getElementById('clientNote').value.trim(),
+        createdAt: Date.now()
+      };
+      syncToCloud();
+      renderClients();
+      closeModal('clientModal');
+    }
+
+    function populateClientSelect(selectedId = '') {
+      const sel = document.getElementById('txClientSelect');
+      const clients = Object.values(appData.clients || {});
+      sel.innerHTML = clients.map(c => `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+    }
+
+    function openQuickTxModal() {
+      const clients = Object.values(appData.clients || {});
+      if (clients.length === 0) {
+        alert('أضف عميلاً أو مورداً أولاً قبل تسجيل حركة مالية.');
+        openNewClientModal();
+        return;
+      }
+      populateClientSelect();
+      document.getElementById('txType').value = 'debit';
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('txCurrencyLabel').textContent = appData.currency;
+      openModal('txModal');
+    }
+
+    function openTxForClient(clientId, type) {
+      populateClientSelect(clientId);
+      document.getElementById('txType').value = type;
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('txCurrencyLabel').textContent = appData.currency;
+      openModal('txModal');
+    }
+
+    function saveTransaction() {
+      const clientId = document.getElementById('txClientSelect').value;
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      if (!clientId || isNaN(amount) || amount <= 0) {
+        alert('يرجى اختيار الحساب وإدخال مبلغ صحيح.');
+        return;
+      }
+      const id = 'tx_' + Date.now();
+      appData.transactions[id] = {
+        id,
+        clientId,
+        type: document.getElementById('txType').value,
+        amount,
+        date: document.getElementById('txDate').value || new Date().toISOString().split('T')[0],
+        note: document.getElementById('txNote').value.trim(),
+        createdAt: Date.now()
+      };
+      syncToCloud();
+      renderClients();
+      closeModal('txModal');
+    }
+
+    function openStatement(clientId) {
+      const client = appData.clients[clientId];
+      if (!client) return;
+      const bal = getClientBalance(clientId);
+      const txs = Object.values(appData.transactions || {})
+        .filter(t => t.clientId === clientId)
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      document.getElementById('stmtTitle').textContent = 'كشف حساب: ' + client.name;
+      document.getElementById('stmtSummary').innerHTML = `الرصيد الحالي: <span class="${bal >= 0 ? 'text-green' : 'text-red'}">${bal >= 0 ? 'لنا ' : 'علينا '}${formatMoney(Math.abs(bal))}</span>`;
+
+      const list = document.getElementById('stmtList');
+      if (txs.length === 0) {
+        list.innerHTML = '<p style="text-align:center; color:var(--muted);">لا توجد حركات مسجلة لهذا الحساب.</p>';
+      } else {
+        list.innerHTML = txs.map(t => `
+          <div class="tx-item">
+            <div class="tx-info">
+              <strong>${t.type === 'debit' ? 'دين لنا (+)' : 'دفعة / علينا (-)'}</strong>
+              <div class="tx-note">${t.date} ${t.note ? '• ' + escapeHtml(t.note) : ''}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="tx-amt ${t.type === 'debit' ? 'text-green' : 'text-red'}">${formatMoney(t.amount)}</span>
+              <button class="btn btn-outline btn-sm" onclick="deleteTx('${t.id}', '${clientId}')">🗑</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('whatsappShareBtn').onclick = () => shareWhatsApp(client, bal, txs);
+      document.getElementById('deleteClientBtn').onclick = () => deleteClient(clientId);
+      openModal('statementModal');
+    }
+
+    function deleteTx(txId, clientId) {
+      if (!confirm('هل تريد حذف هذه الحركة المالية؟')) return;
+      delete appData.transactions[txId];
+      syncToCloud();
+      renderClients();
+      openStatement(clientId);
+    }
+
+    function deleteClient(clientId) {
+      if (!confirm('سيتم حذف الحساب وجميع حركاته نهائياً. هل أنت متأكد؟')) return;
+      delete appData.clients[clientId];
+      Object.keys(appData.transactions || {}).forEach(k => {
+        if (appData.transactions[k].clientId === clientId) delete appData.transactions[k];
+      });
+      syncToCloud();
+      renderClients();
+      closeModal('statementModal');
+    }
+
+    function shareWhatsApp(client, bal, txs) {
+      let msg = `*شركة الدودي للمنظفات*\n`;
+      msg += `كشف حساب: *${client.name}*\n`;
+      msg += `الرصيد الحالي: *${bal >= 0 ? 'لنا ' : 'علينا '}${formatMoney(Math.abs(bal))}*\n`;
+      msg += `------------------------\n`;
+      txs.slice(0, 10).forEach(t => {
+        msg += `• ${t.date}: ${t.type === 'debit' ? 'دين (+)' : 'دفعة (-)'} ${formatMoney(t.amount)} ${t.note ? '(' + t.note + ')' : ''}\n`;
+      });
+      msg += `------------------------\n`;
+      msg += `للاستفسار والدعم الفني: 0994782834`;
+      const phone = (client.phone || '').replace(/[^0-9]/g, '');
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Dodi_Detergents_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.clients) {
+            appData = parsed;
+            syncToCloud();
+            renderClients();
+            alert('تمت استعادة النسخة الاحتياطية ومزامنتها مع السحابة بنجاح!');
+            closeModal('backupModal');
+          }
+        } catch {
+          alert('ملف النسخة الاحتياطية غير صالح.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    document.getElementById('currencySelect').value = appData.currency || '$';
+  </script>
+</body>
+</html>
