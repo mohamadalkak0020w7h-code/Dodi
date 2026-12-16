@@ -23,11 +23,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor & Add Android
+      - name: Prepare Icon & Build Android
         run: |
+          mkdir -p assets www/assets
+          cp 1797453096790.png assets/icon.png
+          cp 1797453096790.png www/assets/icon.png
           npm install
+          npm install -D @capacitor/assets
           npx cap add android
           npx cap sync android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#0f4c81' --iconBackgroundColorDark '#093256' || true
 
       - name: Build Debug APK
         run: |
